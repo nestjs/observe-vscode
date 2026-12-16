@@ -1,0 +1,7 @@
+**
+!dist/extension.js
+!media/icon.png
+!media/*.png
+!README.md
+!CHANGELOG.md
+!package.json

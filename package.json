@@ -1,0 +1,162 @@
+{
+  "name": "observe",
+  "displayName": "NestJS Observe",
+  "description": "Production numbers above the methods of your NestJS code: traffic, latency and errors from NestJS Observe.",
+  "version": "0.1.0",
+  "publisher": "nestjs",
+  "private": true,
+  "license": "UNLICENSED",
+  "homepage": "https://observe.nestjs.com",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#16161a",
+    "theme": "dark"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "nestjs",
+    "observability",
+    "performance",
+    "codelens",
+    "monitoring"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:typescript",
+    "onUri"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Route prefixes are not read from main.ts."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "nestjsObserve.signIn",
+        "title": "Sign In",
+        "category": "NestJS Observe"
+      },
+      {
+        "command": "nestjsObserve.signOut",
+        "title": "Sign Out",
+        "category": "NestJS Observe",
+        "enablement": "nestjsObserve.signedIn"
+      },
+      {
+        "command": "nestjsObserve.selectApplication",
+        "title": "Choose Project and Application",
+        "category": "NestJS Observe",
+        "enablement": "nestjsObserve.signedIn"
+      },
+      {
+        "command": "nestjsObserve.selectRange",
+        "title": "Choose Time Range",
+        "category": "NestJS Observe"
+      },
+      {
+        "command": "nestjsObserve.toggle",
+        "title": "Show or Hide Production Numbers",
+        "category": "NestJS Observe"
+      },
+      {
+        "command": "nestjsObserve.refresh",
+        "title": "Refresh Numbers",
+        "category": "NestJS Observe",
+        "enablement": "nestjsObserve.signedIn"
+      },
+      {
+        "command": "nestjsObserve.showSent",
+        "title": "Show What Is Sent for This File",
+        "category": "NestJS Observe"
+      },
+      {
+        "command": "nestjsObserve.menu",
+        "title": "Menu",
+        "category": "NestJS Observe"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "nestjsObserve.menu",
+          "when": "false"
+        },
+        {
+          "command": "nestjsObserve.showSent",
+          "when": "editorLangId == typescript"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "NestJS Observe",
+      "properties": {
+        "nestjsObserve.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show production numbers above methods and in hovers. When off, nothing is requested."
+        },
+        "nestjsObserve.range": {
+          "type": "string",
+          "enum": [
+            "1h",
+            "1d",
+            "7d"
+          ],
+          "enumDescriptions": [
+            "The last hour",
+            "The last 24 hours",
+            "The last 7 days"
+          ],
+          "default": "1d",
+          "description": "The time range the numbers cover."
+        },
+        "nestjsObserve.routePrefix": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "A path in front of every route, such as `api`. Only needed when it is not a plain string in `setGlobalPrefix()`, or when routes are mounted with `RouterModule`."
+        },
+        "nestjsObserve.apiUrl": {
+          "type": "string",
+          "default": "https://observe-api.nestjs.com",
+          "scope": "application",
+          "description": "The Observe API. Change it only for a self-run or test server. Can be set in user settings only, so a workspace cannot redirect your token."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write src test scripts",
+    "format:check": "prettier --check src test scripts",
+    "test": "vitest run",
+    "vscode:prepublish": "node scripts/build.mjs --production",
+    "package": "vsce package --no-dependencies --skip-license"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/platform-express": "^11.2.14",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "5.9",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

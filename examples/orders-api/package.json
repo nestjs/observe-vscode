@@ -1,0 +1,14 @@
+{
+  "name": "@acme/orders-api",
+  "private": true,
+  "description": "A small Nest service to try the extension on. See ../../CONTRIBUTING.md.",
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/observe": "^0.3.21",
+    "@nestjs/platform-express": "^11.0.0",
+    "pg": "^8.0.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.0.0"
+  }
+}
