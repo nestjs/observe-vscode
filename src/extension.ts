@@ -37,6 +37,11 @@ const SYMBOLS_WAIT_MS = 400;
 const NOT_APPLICATION_CODE =
   /(\.(spec|test|e2e-spec|int-spec|d)\.ts$)|\/node_modules\//;
 
+/** A read-only page, so closing it does not ask to save it. */
+const SENT_PAGE = vscode.Uri.parse(
+  "nestjs-observe:/Sent to NestJS Observe.jsonc",
+);
+
 /** The project and application picked for this workspace. Kept by the editor, not in a file. */
 interface Selection {
   dashboardUrl: string;
@@ -83,6 +88,8 @@ class Extension
   private readonly files = new Map<string, FileState>();
   private failure: ApiFailure | null = null;
   private settingUp = false;
+  private readonly sentChanged = new vscode.EventEmitter<vscode.Uri>();
+  private sent = "";
 
   constructor(
     private readonly context: vscode.ExtensionContext,
@@ -99,6 +106,11 @@ class Extension
       this.status,
       this.log,
       vscode.window.registerUriHandler(session),
+      this.sentChanged,
+      vscode.workspace.registerTextDocumentContentProvider(SENT_PAGE.scheme, {
+        onDidChange: this.sentChanged.event,
+        provideTextDocumentContent: () => this.sent,
+      }),
       vscode.languages.registerCodeLensProvider(selector, this),
       vscode.languages.registerHoverProvider(selector, this),
       command("signIn", () => this.signIn()),
@@ -682,14 +694,13 @@ class Extension
       ? [
           "// Everything NestJS Observe is sent about this file: the names of its",
           "// classes, and the paths its routes may have. No code, no file names.",
-          "// A hover adds the name of the method under the pointer.",
+          "// Hovering a method sends its name, its class and its route as well.",
           JSON.stringify(request, null, 2),
         ].join("\n")
       : "// Nothing is sent for this file.";
-    await vscode.window.showTextDocument(
-      await vscode.workspace.openTextDocument({ language: "jsonc", content }),
-      { preview: true },
-    );
+    this.sent = content;
+    this.sentChanged.fire(SENT_PAGE);
+    await vscode.window.showTextDocument(SENT_PAGE, { preview: true });
   }
 }
 
