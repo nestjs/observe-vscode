@@ -53,10 +53,8 @@ interface Selection {
   applicationName: string;
 }
 
-/** What one open file shows, and the request it came from. */
+/** What one open file shows. */
 interface FileState {
-  key: string;
-  targets: Target[];
   answer: InsightsAnswer;
   insights: MethodInsight[];
 }
@@ -84,8 +82,8 @@ class Extension
   private readonly log = vscode.window.createOutputChannel("NestJS Observe", {
     log: true,
   });
-  /** By document, so that editing a file keeps its lines until it is saved. */
-  private readonly files = new Map<string, FileState>();
+  /** Each open document's methods as of its last save. */
+  private readonly saved = new Map<string, Target[]>();
   private failure: ApiFailure | null = null;
   private settingUp = false;
   private readonly sentChanged = new vscode.EventEmitter<vscode.Uri>();
@@ -144,7 +142,7 @@ class Extension
         }
       }),
       vscode.workspace.onDidCloseTextDocument((document) =>
-        this.files.delete(document.uri.toString()),
+        this.saved.delete(document.uri.toString()),
       ),
     );
     void this.updateStatus(vscode.window.activeTextEditor);
@@ -233,35 +231,36 @@ class Extension
     ) {
       return null;
     }
-    const id = document.uri.toString();
     const targets = await this.targets(document);
-    const request = describeRequest(scopeOf(selection, this.range), targets);
+    const request = describeRequest(
+      scopeOf(selection, this.range),
+      this.savedTargets(document, targets),
+    );
     if (!request) {
       return null;
     }
-    const shown = this.files.get(id);
     const key = `insights ${JSON.stringify(request)}`;
-    // A name being typed is not a name to ask about: until the file is
-    // saved, its lines follow the code with the numbers they have.
-    if (document.isDirty && shown && shown.key !== key) {
-      const insights = matchInsights(targets, shown.answer);
-      return { ...shown, targets, insights };
-    }
     if (this.cache.isDue(key)) {
       void this.ask(key, request);
     }
     const answer = this.cache.peek<InsightsAnswer>(key);
-    if (!answer) {
-      return null;
+    return answer ? { answer, insights: matchInsights(targets, answer) } : null;
+  }
+
+  /**
+   * What to ask about: the file as last saved. A name being typed is not a
+   * name to send, so until the next save the lines follow the code with the
+   * numbers of the names it had, and a file never saved has none.
+   */
+  private savedTargets(
+    document: vscode.TextDocument,
+    targets: Target[],
+  ): Target[] {
+    const id = document.uri.toString();
+    if (!document.isDirty) {
+      this.saved.set(id, targets);
     }
-    const state = {
-      key,
-      targets,
-      answer,
-      insights: matchInsights(targets, answer),
-    };
-    this.files.set(id, state);
-    return state;
+    return this.saved.get(id) ?? [];
   }
 
   private async targets(document: vscode.TextDocument): Promise<Target[]> {
@@ -394,7 +393,6 @@ class Extension
   private reset({ keepAnswers = false } = {}) {
     if (!keepAnswers) {
       this.cache.clear();
-      this.files.clear();
     }
     this.failure = null;
     void this.updateStatus(vscode.window.activeTextEditor);
@@ -607,7 +605,7 @@ class Extension
         tooltip = failure.message;
       } else {
         parts.push(rangeLabel(this.range));
-        const file = this.files.get(editor.document.uri.toString());
+        const file = await this.fileState(editor.document);
         const coverage = file && coverageLabel(file.answer);
         if (coverage) {
           parts.push(coverage);
@@ -687,7 +685,7 @@ class Extension
         ? scopeOf(selection, this.range)
         : { projectId: "(none chosen yet)", range: this.range },
       (await this.isApplicationCode(document))
-        ? await this.targets(document)
+        ? this.savedTargets(document, await this.targets(document))
         : [],
     );
     const content = request
