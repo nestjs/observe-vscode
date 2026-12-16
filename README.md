@@ -29,7 +29,7 @@ The status bar item has the time range (1 hour, 24 hours or 7 days), the on/off 
 
 No code, file names, folder names or values are sent. **NestJS Observe: Show What Is Sent for This File** shows the request for the open file.
 
-The sign-in token is read-only, lasts 90 days and is kept in your editor's secret storage. Remove it with **Sign Out**, and revoke it in the dashboard's MCP settings. Nothing is requested while you type or in the background: the extension asks when you open, save or return to a file, at most once every five minutes for the same file.
+The sign-in token is read-only, lasts 90 days and is kept in your editor's secret storage. Remove it with **Sign Out**, and revoke it in the dashboard under **MCP tokens**. Nothing is requested while you type or in the background: the extension asks when you open, save or return to a file, at most once every five minutes for the same file.
 
 ## Reading the numbers
 
