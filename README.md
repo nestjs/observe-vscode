@@ -2,10 +2,14 @@
 
 Production numbers above the methods of your NestJS code, from [NestJS Observe](https://observe.nestjs.com).
 
+![Requests, p95 and server errors above each route, with a hover on one of them](docs/hover.png)
+
 - **Routes** show requests an hour, p95 and server errors.
 - **Other methods** show calls an hour, the average and errors.
 - **Hover** a method's name for p50, client errors, the p95 of the period before, recent errors and the slowest query.
 - **Click** a line to open its page in the dashboard.
+
+![Calls, averages and errors above the methods of a service](docs/service.png)
 
 A method with no line has no data in the time range. That can also mean its calls were not recorded, so it never means "unused".
 
@@ -27,7 +31,9 @@ The status bar item has the time range (1 hour, 24 hours or 7 days), the on/off 
 - the project, application and time range you chose;
 - when you sign in: your editor's name and the address that brings you back to it.
 
-No code, file names, folder names or values are sent. **NestJS Observe: Show What Is Sent for This File** shows the request for the open file.
+No code, file names, folder names or values are sent. **NestJS Observe: Show What Is Sent for This File** shows the request for the open file:
+
+![The page that shows what is sent for the open file](docs/what-is-sent.png)
 
 The sign-in token is read-only, lasts 90 days and is kept in your editor's secret storage. Remove it with **Sign Out**, and revoke it in the dashboard under **MCP tokens**. Nothing is requested while you type or in the background: the extension asks when you open, save or return to a file, at most once every five minutes for the same file.
 
@@ -45,3 +51,7 @@ The sign-in token is read-only, lasts 90 days and is kept in your editor's secre
 - queue, cron and microservice handlers get method numbers, not job numbers
 
 If routes show no numbers, your app probably mounts them under a prefix the extension could not read, for example with `RouterModule`. Set `nestjsObserve.routePrefix`.
+
+## License
+
+[MIT](LICENSE)

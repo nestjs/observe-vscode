@@ -5,8 +5,16 @@
   "version": "0.1.0",
   "publisher": "nestjs",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Kamil Mysliwiec",
   "homepage": "https://observe.nestjs.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nestjs/observe-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nestjs/observe-vscode/issues"
+  },
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#16161a",
@@ -142,7 +150,7 @@
     "format:check": "prettier --check src test scripts",
     "test": "vitest run",
     "vscode:prepublish": "node scripts/build.mjs --production",
-    "package": "vsce package --no-dependencies --skip-license"
+    "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
     "@nestjs/common": "^11.2.14",
