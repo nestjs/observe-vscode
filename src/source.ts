@@ -26,6 +26,8 @@ export interface SourceMethod {
   start: number;
   nameStart: number;
   nameEnd: number;
+  /** Offset right after the method's closing brace. */
+  end: number;
   routes: RouteDecorator[];
 }
 
@@ -123,6 +125,7 @@ function parseClass(
       start: member.getStart(file),
       nameStart: member.name.getStart(file),
       nameEnd: member.name.getEnd(),
+      end: member.getEnd(),
       routes: controller
         ? own.flatMap(({ name, args }) => {
             const httpMethod = Object.hasOwn(ROUTE_DECORATORS, name)

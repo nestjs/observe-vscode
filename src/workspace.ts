@@ -1,11 +1,11 @@
 import * as vscode from "vscode";
 import { serviceIdsIn } from "./guess.js";
-import { parseRoutingSetup, RoutingSetup } from "./source.js";
+import { DirectorySetup, nearestSetup, setupsOf } from "./setup.js";
+import { RoutingSetup } from "./source.js";
 
 const EXCLUDE = "**/{node_modules,dist,build,coverage}/**";
 /** Where Nest applications set their prefix and versions, main.ts above all. */
 const SETUP_FILES = "**/{main,bootstrap,server,app.setup,setup-app}.ts";
-const NO_SETUP: RoutingSetup = { globalPrefix: null, versioning: null };
 
 const decoder = new TextDecoder();
 const read = async (uri: vscode.Uri) => {
@@ -21,9 +21,7 @@ const directoryOf = (uri: vscode.Uri) => uri.path.replace(/\/[^/]*$/, "");
 /** What the extension reads of the workspace besides the open file. It reads, and sends none of it. */
 export class WorkspaceFacts implements vscode.Disposable {
   private readonly nestDirectories = new Map<string, Promise<boolean>>();
-  private setups: Promise<
-    Array<{ directory: string; setup: RoutingSetup }>
-  > | null = null;
+  private setups: Promise<DirectorySetup[]> | null = null;
   private readonly watchers: vscode.Disposable[];
 
   constructor(onChange: () => void) {
@@ -78,45 +76,19 @@ export class WorkspaceFacts implements vscode.Disposable {
   /** How the application nearest to this file sets up its routes. */
   async routingSetup(document: vscode.TextDocument): Promise<RoutingSetup> {
     this.setups ??= this.readSetups();
-    const directory = directoryOf(document.uri).split("/");
-    let best = NO_SETUP;
-    let bestDepth = -1;
-    for (const candidate of await this.setups) {
-      const segments = candidate.directory.split("/");
-      let shared = 0;
-      while (
-        shared < segments.length &&
-        segments[shared] === directory[shared]
-      ) {
-        shared += 1;
-      }
-      if (shared > bestDepth) {
-        bestDepth = shared;
-        best = candidate.setup;
-      }
-    }
-    return best;
+    return nearestSetup(await this.setups, document.uri.path);
   }
 
   private async readSetups() {
     const files = await vscode.workspace.findFiles(SETUP_FILES, EXCLUDE, 100);
-    const byDirectory = new Map<string, RoutingSetup>();
-    for (const file of files.sort((a, b) => a.path.localeCompare(b.path))) {
+    const texts: Array<{ path: string; text: string }> = [];
+    for (const file of files) {
       const text = await read(file);
-      if (text === null) {
-        continue;
+      if (text !== null) {
+        texts.push({ path: file.path, text });
       }
-      const setup = parseRoutingSetup(text);
-      const known = byDirectory.get(directoryOf(file)) ?? NO_SETUP;
-      byDirectory.set(directoryOf(file), {
-        globalPrefix: known.globalPrefix ?? setup.globalPrefix,
-        versioning: known.versioning ?? setup.versioning,
-      });
     }
-    return [...byDirectory].map(([directory, setup]) => ({
-      directory,
-      setup,
-    }));
+    return setupsOf(texts);
   }
 
   /** Names this workspace's application goes by, strongest first. */
